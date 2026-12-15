@@ -11,12 +11,42 @@ TRIAL_SHA = 'a0858502044373079becac6cc94c72e5ddfa5aa9cdde28a7ba71e3bcb7b2a2b3'
 PROJECTOR = BASE / 'models/mmproj-BF16.gguf'
 PATCH = BASE / 'engine-rx6800xt/strata.exe'
 SIZES = (32768, 65536, 98304, 131072, 262144)
+RANKINGS = {
+    'heretic': '398de60d6980f0711ca58de4cef99b50f3c018994d5e1d535976ca2b409e2752',
+    'original': '057ebd2239a32419e5a600e444f715cd10ca50b14f7c431bb9aa1abccc7cca33',
+}
+WORKERS = {'original': 11, 'heretic': 11}
+PREFILL = {'original': 8192, 'heretic': 8192}
 
 def sha(path):
     with path.open('rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
-def configure(cfg, options):
+def _local_profile(cfg, options, variant):
+    """Only called for the measured 256K K8V4 configuration."""
+    args = cfg['args']
+    if getattr(options, 'fast_256k', False) and not getattr(options, 'ranked', False):
+        table = BASE / 'profiles-256k' / (variant + '-iq4-v1.bin')
+        try:
+            valid = table.stat().st_size == 81944 and sha(table) == RANKINGS[variant]
+        except OSError:
+            valid = False
+        if valid:
+            args[args.index('--expert-profile') + 1] = str(table)
+            args[args.index('--prefill') + 1] = str(PREFILL[variant])
+            if '--pool-workers' not in args:
+                args.extend(['--pool-workers', str(WORKERS[variant])])
+        else:
+            print('本机专家排序表缺失或校验不符，已恢复原排序、分块和线程参数。', flush=True)
+    if getattr(options, 'auto_prefix_256k', False) and '--prompt-cache-spread' in args:
+        cfg['local_system_prefix'] = True
+        cfg['env']['STRATA_CACHE_MESSAGE_BOUNDARY'] = '1'
+        # Respect smaller explicitly requested budgets. Parking is in host memory.
+        if args[args.index('--conversation-cache-mib') + 1] == '1024':
+            args[args.index('--conversation-cache-mib') + 1] = '1536'
+            args[args.index('--conversation-cache-min-free-mib') + 1] = '5120'
+
+def configure(cfg, options, variant='original'):
     flags = cfg['args']
     if options.context != 262144 or options.quant != 'UD-IQ4_XS':
         return cfg
@@ -65,6 +95,7 @@ def configure(cfg, options):
                 if profile == 'k8v4':
                     flags[flags.index('--kv')+1] = 'k8v4'
                     flags[flags.index('--expert-cache')+1] = '5868'
+                    _local_profile(cfg, options, variant)
                 elif profile == 'int8':
                     flags[flags.index('--expert-cache')+1] = '5500'
         else:
@@ -82,6 +113,13 @@ def describe(cfg):
     slots = args[args.index('--expert-cache')+1]
     fmt = args[args.index('--kv')+1].upper()
     print(f'{mode} | 显存常驻 KV {n//1024}K {fmt} | 显存预留 {reserve} MiB | 专家槽位 {slots} | {vision}', flush=True)
+    if Path(args[args.index('--expert-profile')+1]).parent == BASE / 'profiles-256k':
+        workers = args[args.index('--pool-workers')+1]
+        prefill = args[args.index('--prefill')+1]
+        print(f'本机专家排序 | CPU 工作线程 {workers} | 预填充分块 {prefill}', flush=True)
+    if cfg.get('local_system_prefix'):
+        budget = args[args.index('--conversation-cache-mib')+1]
+        print(f'长系统提示与消息边界缓存已开 | 内存快照上限 {budget} MiB', flush=True)
     if cfg['env'].get('STRATA_WDDM_BUDGET') == '0':
         print('已关闭 Strata 显存预算限制。若显存紧张或卡顿，请在 256K 推理设置中调高预留。', flush=True)
 
@@ -110,6 +148,9 @@ def edit():
     choose('256K 显存预留，选 0 同时关闭引擎的预算限制', 'reserve_256k', [(f'{s} MiB',s) for s in (768,1024,1536,0,128,384)], 1536)
     if values.get('rx6800xt_patch') and values.get('kv_resident_256k')==262144 and values.get('reserve_256k')==0:
         choose('KV 精度与专家缓存（普通补丁、全显存、0 预留、Spec 3）', 'decode_256k', [('INT8，自动槽位','auto'),('INT8，5500 槽','int8'),('K8V4，5868 槽（V 为 4 位）','k8v4')],'auto')
+        if values.get('decode_256k') == 'k8v4':
+            choose('生成与预填充', 'fast_256k', [('原排序、自动线程、4096 分块', False), ('本机专家排序与实测参数', True)], False)
+            choose('长对话缓存', 'auto_prefix_256k', [('原缓存策略，快照上限 1 GiB', False), ('复用长系统提示与消息边界，快照上限 1.5 GiB', True)], False)
     else:
         print('当前组合使用 INT8 KV，由引擎自动确定 GPU 专家缓存槽位。')
     if values==json.loads(original.decode('utf-8-sig')):

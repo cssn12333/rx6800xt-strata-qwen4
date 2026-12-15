@@ -1,0 +1,9 @@
+model,profile,effort,questions,correct,median_ttft_ms,output
+original,old,off,16,9,610.07,246
+original,old,low,16,15,839.03,733
+original,new,off,16,9,540.675,207
+original,new,low,16,14,857.225,841
+heretic,old,off,16,10,627.09,171
+heretic,old,low,16,15,846.47,646
+heretic,new,off,16,9,559.17,167
+heretic,new,low,16,15,851.465,647

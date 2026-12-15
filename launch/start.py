@@ -114,7 +114,7 @@ def profile(a,variant='original'):
         cfg['env']['STRATA_ROUTE_WIN']='1'
     if a.spec:
         cfg.update({Q.MTP_CONFIG_KEY:str(mtp),Q.MTP_MODE_KEY:'on',Q.MTP_SPEC_CONFIG_KEY:a.spec})
-    return tuning256.configure(cfg, a)
+    return tuning256.configure(cfg, a, variant)
 
 def main(*, host='127.0.0.1', api_key=None, runner=None):
     import msvcrt
@@ -165,6 +165,7 @@ def _run(api_key,variant,managed,closed):
             raise ValueError('API 模式需要密钥')
         cfg.update(local_variant=variant,local_managed=True)
     print('当前版本  '+('Heretic v3 破甲版' if variant=='heretic' else 'Unsloth 原版'),flush=True)
+    print('启动配置的推理等级  ' + a.effort, flush=True)
     tuning256.describe(cfg)
     with socket.socket() as s:
         s.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
@@ -194,6 +195,7 @@ def _run(api_key,variant,managed,closed):
     stop=STATE/'stop'
     for f in (ready,stop): f.unlink(missing_ok=True)
     env=dict(os.environ,STRATA_HOME=str(STATE),STRATA_DATA_DIR=str(STATE),STRATA_STATE_DIR=str(STATE),STRATA_RUNTIME_DIR=str(STATE),PYTHONUTF8='1')
+    env['LOCAL_QWEN4_SYSTEM_PREFIX']='1' if cfg.get('local_system_prefix') else '0'
     cmd=[str(CTL/'python/python.exe'),'-u',str(CTL/'serve/server.py'),'--engine','strata','--config',str(path),'--host',HOST,'--port',str(a.port),'--parallel','1','--offline','--ready-file',str(ready)]
     if api_key:
         env['STRATA_API_KEY']=api_key
@@ -201,7 +203,7 @@ def _run(api_key,variant,managed,closed):
         if managed:
             cmd[2]=str(BASE/'selected_server.py')
         cmd+=['--strict-model','--max-queue','2']
-    elif cfg.get('vision'):
+    elif cfg.get('vision') or cfg.get('local_system_prefix') or a.effort == 'low':
         cmd[2]=str(BASE/'local_server.py')
     if closed():
         return 0

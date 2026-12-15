@@ -4,6 +4,7 @@
 /launch/engine-*/
 /launch/state/
 /launch/models*/
+/launch/profiles-256k/
 /launch/settings.*.tmp
 /launch/settings.*.bak
 /launch/downloads/

@@ -1,0 +1,5 @@
+profile,effort,requests,checks,correct,output,wall_ms,long_output,long_decode_ms,return_cached,start_ttft_ms,branch_ttft_ms,deepbranch_ttft_ms,return_ttft_ms
+old,off,8,4,3,1560,86415.79,1536,20087.0,4096,16968.27,2524.58,1834.73,13612.23
+new,off,8,4,3,1560,59690.69,1536,18587.6,27882,15272.07,394.16,636.5,300.69
+old,low,8,4,4,2669,99656.55,2560,31459.1,4096,17398.59,4276.87,3713.97,14095.61
+new,low,8,4,4,2656,73998.10,2560,31509.7,27882,15540.81,1774.72,4169.95,501.11

@@ -34,7 +34,7 @@ def ask(base, key, prefix, question, limit=512, *, image_path=None):
     payload = {
         'model': MODEL, 'messages': [{'role': 'user', 'content': content}],
         'max_tokens': limit, 'stream': True, 'stream_options': {'include_usage': True},
-        'reasoning_effort': 'off', 'temperature': 0,
+        'temperature': 0,  # 由服务端决定默认推理等级。
     }
     if prefix and not image_path:
         # Strata 专用字段。每次都传完整材料，长度按 Unicode 字符数计算。
