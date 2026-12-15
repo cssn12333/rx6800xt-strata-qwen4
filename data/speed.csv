@@ -1,0 +1,10 @@
+﻿label,variant,patch,kv,expert_slots,auto,draft_q4,spec,workers,free_vram,min_commit,code,writing,long,ttft_28k,total_s,decode_tps,accepted
+speed-5500a,heretic,True,int8,5500,False,False,3,15,482,5748,93.1,81.0,74.9,14.376,80.551,82.43,66.62
+speed-5600,heretic,True,int8,5600,False,False,3,15,320,4795,100.0,79.5,71.5,14.477,80.093,83.7,66.16
+speed-baseline,heretic,False,int8,5594,True,False,3,15,0,5235,96.7,71.6,72.0,21.356,119.077,79.59,67.8
+speed-draft4,heretic,True,int8,5500,False,False,3,15,482,4956,92.3,78.0,70.9,14.619,81.791,80.71,65.41
+speed-int8,heretic,True,int8,5757,True,False,3,15,64,5369,68.6,54.8,54.9,14.233,93.251,58.46,66.73
+speed-k8v4,heretic,True,k8v4,5868,False,False,3,15,484,5016,109.3,84.6,77.7,14.331,77.995,88.66,67.74
+speed-mtp4,heretic,True,k8v4,5868,False,True,3,15,463,5634,104.9,82.2,74.4,14.522,79.774,85.29,65.12
+speed-repeat,heretic,True,k8v4,5868,False,False,3,15,484,4951,105.6,84.2,77.4,14.492,78.928,86.82,67.82
+speed-stock,heretic,False,int8,5594,True,False,3,15,0,5247,97.7,72.7,70.1,21.421,119.237,80.38,67.81

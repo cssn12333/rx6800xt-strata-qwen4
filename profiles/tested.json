@@ -1,0 +1,19 @@
+{
+  "quant": "UD-IQ4_XS",
+  "spec": 3,
+  "context": 16384,
+  "prefill": 4096,
+  "reserve": 1536,
+  "reserve_256k": 0,
+  "kv_resident_256k": 262144,
+  "vision_256k": true,
+  "rx6800xt_patch": true,
+  "decode_256k": "k8v4",
+  "port": 18080,
+  "workers": 0,
+  "prefix_cache": true,
+  "long_cache_spread": true,
+  "heretic_route_window": true,
+  "conversation_mib": 1024,
+  "effort": "off"
+}
